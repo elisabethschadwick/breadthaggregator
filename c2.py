@@ -14,6 +14,7 @@ def load_data(engine) -> pd.DataFrame:
         SELECT date, breadth_200
         FROM {INPUT_TABLE}
         WHERE breadth_200 IS NOT NULL
+          AND sp500_close IS NOT NULL
         """
     df = pd.read_sql(query, engine, parse_dates=['date'])
     df = df.drop_duplicates(subset='date').sort_values("date").reset_index(drop=True)

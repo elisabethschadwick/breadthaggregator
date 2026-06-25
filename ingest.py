@@ -17,10 +17,10 @@ def get_last_date(engine) -> str:
     return str(result) if result else "1990-01-01"
 
 def fetch_bloomberg(sdate: str, edate: str) -> pd.DataFrame:
-    today = edate
     spx = bb.fetch('SPX Index', "PX_LAST", sdate=sdate, edate=today)
-    spx_df.index = pd.to_datetime(spx_df.index).date()
-    spx_df = spx_df.set_index()
+    spx_df = spx[('SPX Index', 'PX_LAST')].copy()
+    spx_df.index = pd.to_datetime(spx_df.index).date
+    spx_df = spx_df.reset_index()
     spx_df.columns = ["date", "sp500_close"]
 
     #need to insert for tickers for other inputs

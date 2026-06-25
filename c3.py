@@ -35,16 +35,16 @@ def compute_c3(df: pd.DataFrame) -> pd.DataFrame:
     stoch_p = (df['sp500_close'] - low_p) / (high_p - low_p)
 
     divergence = stoch_b - stoch_p
-    pct_rank = divergence.expanding().rank(pct=True)
-    print(f"stoch_b non-NaN: {stoch_b.notna().sum()}")
-    print(f"stoch_p non-NaN: {stoch_p.notna().sum()}")
-    print(f"divergence non-NaN: {divergence.notna().sum()}, range: {divergence.min():.3f} to {divergence.max():.3f}")
-    print(f"sp500_close nulls: {df['sp500_close'].isna().sum()}")
-    print(f"sp500_close non-null: {df['sp500_close'].notna().sum()}")
-    print(
-        f"Date range of non-null sp500: {df[df['sp500_close'].notna()]['date'].min()} to {df[df['sp500_close'].notna()]['date'].max()}")
+    pct_rank = divergence.expanding().rank(pct=True).apply(lambda x: int(x * 100) / 100 if pd.notna(x) else x)
 
     rolling_min = pct_rank.rolling(window=63, min_periods=63).min()
+    mask = (df['date'] >= '2026-03-01') & (df['date'] <= '2026-04-01')
+    debug = pd.DataFrame({
+        'date': df['date'],
+        'pct_rank': pct_rank,
+        'rolling_min': rolling_min
+    })
+    print(debug[mask].to_string())
     df['c3_score'] = (rolling_min > 0.05).astype(int)
 
     df = df.dropna(subset=['c3_score']).copy()
@@ -52,6 +52,7 @@ def compute_c3(df: pd.DataFrame) -> pd.DataFrame:
     print(f"C3: {len(df)} rows scored | "
           f"signals triggered: {df['c3_score'].sum()} "
           f"({signal_pct:.1f}% of history)")
+
     return df[['date', 'c3_score']]
 
 def upsert_scores(df: pd.DataFrame, engine) -> None:

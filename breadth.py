@@ -8,10 +8,9 @@ from cosmo.utils import bb
 from datetime import date
 
 engine = config.get_engine()
-INPUT TABLE = "breadth_aggregator.breadth_inputs"
+INPUT_TABLE = "breadth_aggregator.breadth_inputs"
 today = date.today().strftime("%Y-%m-%d")
 
-def load_excel()
 
 market = bb.fetch('SPX Index', 'PX_LAST', sdate = '1990-01-01', edate = today)
 
@@ -45,7 +44,7 @@ try:
         name="breadth_inputs",
         schema="breadth_aggregator",
         con=engine,
-        if_exists="append",
+        if_exists="replace",
         index=False,
         method="multi",
     )
