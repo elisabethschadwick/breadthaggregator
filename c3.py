@@ -32,7 +32,7 @@ def compute_c3(df: pd.DataFrame) -> pd.DataFrame:
 
     low_p   = df['sp500_close'].rolling(window=200, min_periods=200).min()
     high_p  = df['sp500_close'].rolling(window=200, min_periods=200).max()
-    stoch_p = (df['sp500_close'] - low_p) / (high_p - low_p)
+    stoch_p = (df['sp5divergence00_close'] - low_p) / (high_p - low_p)
 
     divergence = stoch_b - stoch_p
     pct_rank = divergence.expanding().rank(pct=True).apply(lambda x: int(x * 100) / 100 if pd.notna(x) else x)
